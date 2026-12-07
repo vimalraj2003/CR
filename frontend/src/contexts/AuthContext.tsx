@@ -32,7 +32,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const data = await authApi.login(email, password);
     localStorage.setItem('access_token', data.access_token);
     localStorage.setItem('refresh_token', data.refresh_token);
-    setUser(data.user);
+    // The login response only carries tokens; load the user profile separately.
+    setUser(await authApi.me());
   }, []);
 
   const logout = useCallback(() => {

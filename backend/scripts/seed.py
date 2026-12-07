@@ -8,6 +8,8 @@ from app.core.database import AsyncSessionLocal, engine, Base
 from app.core.security import hash_password
 from app.models.user import Role, Department, User
 from app.models.approval import ApprovalTemplate, ApprovalTemplateStage, ApproverType
+# Import every model module so create_all can resolve all foreign keys.
+from app.models import application, audit, change_request  # noqa: F401
 
 
 async def seed():
@@ -36,7 +38,7 @@ async def seed():
         await db.flush()
 
         # Department
-        engineering = Department(name="Engineering")
+        engineering = Department(name="Engineering", code="ENG")
         db.add(engineering)
         await db.flush()
 
@@ -55,6 +57,7 @@ async def seed():
         # Default approval template (2-stage: manager then admin)
         template = ApprovalTemplate(
             name="Standard Approval",
+            category="default",
             is_default=True,
         )
         db.add(template)
@@ -63,7 +66,7 @@ async def seed():
         stage1 = ApprovalTemplateStage(
             template_id=template.id,
             stage_order=1,
-            name="Manager Review",
+            stage_name="Manager Review",
             approver_type=ApproverType.ROLE,
             approver_value="manager",
             sla_hours=24,
@@ -71,7 +74,7 @@ async def seed():
         stage2 = ApprovalTemplateStage(
             template_id=template.id,
             stage_order=2,
-            name="Admin Approval",
+            stage_name="Admin Approval",
             approver_type=ApproverType.ROLE,
             approver_value="admin",
             sla_hours=48,

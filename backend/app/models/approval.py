@@ -18,10 +18,11 @@ class ApproverType(str, enum.Enum):
 
 class StageStatus(str, enum.Enum):
     PENDING = "pending"
-    IN_REVIEW = "in_review"
+    IN_PROGRESS = "in_progress"
     APPROVED = "approved"
     REJECTED = "rejected"
     ESCALATED = "escalated"
+    INFO_REQUESTED = "info_requested"
     SKIPPED = "skipped"
 
 
@@ -126,6 +127,9 @@ class ApprovalStage(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     decided_by: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
+    started_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
     )
     decided_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True

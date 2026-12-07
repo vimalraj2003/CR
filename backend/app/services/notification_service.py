@@ -121,7 +121,7 @@ async def get_user_notifications(
     )
     if unread_only:
         query = query.where(Notification.is_read == False)
-    query = query.order_by(Notification.created_at.desc()).limit(limit)
+    query = query.order_by(Notification.sent_at.desc()).limit(limit)
     result = await db.execute(query)
     return list(result.scalars().all())
 
