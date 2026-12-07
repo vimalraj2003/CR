@@ -1,14 +1,21 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { crApi } from '@/services/api';
+import { useQuery } from '@tanstack/react-query';
+import { applicationApi, crApi } from '@/services/api';
 
 export default function CRFormPage() {
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const { data: applications = [] } = useQuery({
+    queryKey: ['applications'],
+    queryFn: () => applicationApi.list(),
+  });
   const [form, setForm] = useState({
     title: '',
     description: '',
-    category: 'standard',
+    application_id: '',
+    category: 'enhancement',
     priority: 'medium',
     risk_level: 'low',
     affected_systems: '',
@@ -24,6 +31,11 @@ export default function CRFormPage() {
 
   const handleSubmit = async (e: FormEvent, submit = false) => {
     e.preventDefault();
+    setError('');
+    if (!form.title.trim() || !form.description.trim() || !form.application_id) {
+      setError('Title, description and application are required.');
+      return;
+    }
     setSaving(true);
     try {
       const cr = await crApi.create({
@@ -35,8 +47,9 @@ export default function CRFormPage() {
         submit,
       } as any);
       navigate(`/crs/${cr.id}`);
-    } catch {
-      // handle error
+    } catch (err: any) {
+      const detail = err?.response?.data?.detail;
+      setError(typeof detail === 'string' ? detail : 'Could not save the change request.');
     } finally {
       setSaving(false);
     }
@@ -47,6 +60,10 @@ export default function CRFormPage() {
       <h1 className="text-2xl font-bold text-gray-900">New Change Request</h1>
 
       <form onSubmit={(e) => handleSubmit(e, false)} className="card p-6 space-y-5">
+        {error && (
+          <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        )}
+
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
           <input
@@ -69,14 +86,30 @@ export default function CRFormPage() {
           />
         </div>
 
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Application *</label>
+          <select
+            className="input-field"
+            value={form.application_id}
+            onChange={(e) => set('application_id', e.target.value)}
+            required
+          >
+            <option value="">Select an application</option>
+            {applications.map((a) => (
+              <option key={a.id} value={a.id}>{a.name} ({a.code})</option>
+            ))}
+          </select>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
             <select className="input-field" value={form.category} onChange={(e) => set('category', e.target.value)}>
-              <option value="standard">Standard</option>
-              <option value="normal">Normal</option>
+              <option value="bug_fix">Bug Fix</option>
+              <option value="enhancement">Enhancement</option>
+              <option value="infrastructure">Infrastructure</option>
+              <option value="security">Security</option>
               <option value="emergency">Emergency</option>
-              <option value="latent">Latent</option>
             </select>
           </div>
           <div>

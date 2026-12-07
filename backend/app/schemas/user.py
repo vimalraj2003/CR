@@ -25,6 +25,7 @@ class DepartmentBase(BaseModel):
     name: str
     code: str
     parent_id: Optional[UUID] = None
+    manager_id: Optional[UUID] = None
 
 class DepartmentCreate(DepartmentBase):
     pass

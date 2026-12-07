@@ -2,7 +2,7 @@ import axios from 'axios';
 import type {
   ChangeRequest, TokenResponse, DashboardStats,
   PaginatedResponse, ApprovalStage, ApprovalInstance,
-  ApprovalTemplate, Notification, User, Comment, CRHistory,
+  ApprovalTemplate, Notification, User, Comment, CRHistory, Application, ApplicationInput,
 } from '@/types';
 
 const api = axios.create({
@@ -154,6 +154,17 @@ export const userApi = {
     api.post<User>('/users', data).then((r) => r.data),
   update: (id: string, data: Partial<User>) =>
     api.patch<User>(`/users/${id}`, data).then((r) => r.data),
+};
+
+export const applicationApi = {
+  list: (includeInactive = false) =>
+    api
+      .get<Application[]>('/admin/applications', { params: { include_inactive: includeInactive } })
+      .then((r) => r.data),
+  create: (data: ApplicationInput) =>
+    api.post<Application>('/admin/applications', data).then((r) => r.data),
+  update: (id: string, data: Partial<ApplicationInput> & { is_active?: boolean }) =>
+    api.patch<Application>(`/admin/applications/${id}`, data).then((r) => r.data),
 };
 
 export default api;

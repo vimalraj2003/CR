@@ -38,10 +38,11 @@ export type CRStatus =
   | 'escalated';
 
 export type CRCategory =
-  | 'standard'
-  | 'normal'
-  | 'emergency'
-  | 'latent';
+  | 'bug_fix'
+  | 'enhancement'
+  | 'infrastructure'
+  | 'security'
+  | 'emergency';
 
 export type CRPriority = 'low' | 'medium' | 'high' | 'critical';
 export type RiskLevel = 'low' | 'medium' | 'high';
@@ -80,6 +81,19 @@ export interface Application {
   id: string;
   name: string;
   code: string;
+  description: string | null;
+  owner_id: string;
+  owner_name: string | null;
+  is_active: boolean;
+  cr_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ApplicationInput {
+  name: string;
+  code: string;
+  description: string;
   owner_id: string;
 }
 
@@ -150,7 +164,7 @@ export interface TemplateStage {
   id: string;
   template_id: string;
   stage_order: number;
-  name: string;
+  stage_name: string;
   approver_type: string;
   approver_value: string;
   is_parallel: boolean;

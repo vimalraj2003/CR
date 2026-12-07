@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from uuid import UUID
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel
 from app.models.approval import ApproverType, StageStatus, ApprovalOutcome
 
@@ -73,17 +73,17 @@ class ApprovalInstanceOut(BaseModel):
 
 # --- Actions ---
 class ApproveRequest(BaseModel):
-    comment: Optional[str] = None
+    comments: Optional[str] = None
 
 class RejectRequest(BaseModel):
-    reason: str
+    comments: str
 
 class DelegateRequest(BaseModel):
-    delegate_user_id: UUID
-    comment: Optional[str] = None
+    delegate_to: UUID
 
 class RequestInfoRequest(BaseModel):
-    questions: str
+    message: str
 
 class OverrideRequest(BaseModel):
-    comment: str
+    action: Literal["approve", "reject"]
+    reason: str

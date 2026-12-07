@@ -137,6 +137,7 @@ async def create_department(
 ):
     dept = Department(
         name=data.name,
+        code=data.code,
         parent_id=data.parent_id,
         manager_id=data.manager_id,
     )

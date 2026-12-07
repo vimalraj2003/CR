@@ -57,6 +57,7 @@ async def start_approval(
         stage = ApprovalStage(
             instance_id=instance.id,
             stage_order=ts.stage_order,
+            stage_name=ts.stage_name,
             status=StageStatus.PENDING,
             assigned_to=assigned_to,
             sla_deadline=sla_deadline,
@@ -234,6 +235,7 @@ async def escalate_overdue(db: AsyncSession) -> list[UUID]:
             new_stage = ApprovalStage(
                 instance_id=stage.instance_id,
                 stage_order=stage.stage_order,
+                stage_name=stage.stage_name,
                 status=StageStatus.IN_PROGRESS,
                 assigned_to=stage.auto_escalate_to,
                 is_parallel=False,

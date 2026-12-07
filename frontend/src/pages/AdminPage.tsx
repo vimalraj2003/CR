@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { userApi, approvalApi, reportApi } from '@/services/api';
 import type { User, ApprovalTemplate } from '@/types';
-import { Users, Shield, FileText, Activity } from 'lucide-react';
+import { Users, Shield, Activity, AppWindow } from 'lucide-react';
+import ApplicationsMaster from '@/components/admin/ApplicationsMaster';
 
 export default function AdminPage() {
-  const [tab, setTab] = useState<'users' | 'templates' | 'audit'>('users');
+  const [tab, setTab] = useState<'users' | 'applications' | 'templates' | 'audit'>('users');
   const [users, setUsers] = useState<User[]>([]);
   const [templates, setTemplates] = useState<ApprovalTemplate[]>([]);
   const [auditLog, setAuditLog] = useState<any[]>([]);
@@ -17,6 +18,7 @@ export default function AdminPage() {
 
   const tabs = [
     { key: 'users' as const, label: 'Users', icon: Users },
+    { key: 'applications' as const, label: 'Applications', icon: AppWindow },
     { key: 'templates' as const, label: 'Approval Templates', icon: Shield },
     { key: 'audit' as const, label: 'Audit Log', icon: Activity },
   ];
@@ -75,6 +77,8 @@ export default function AdminPage() {
         </div>
       )}
 
+      {tab === 'applications' && <ApplicationsMaster />}
+
       {tab === 'templates' && (
         <div className="space-y-4">
           {templates.map((tpl) => (
@@ -94,7 +98,7 @@ export default function AdminPage() {
                 {tpl.stages.map((s) => (
                   <div key={s.id} className="rounded-lg border border-gray-200 px-3 py-2 text-xs">
                     <span className="font-medium">Stage {s.stage_order}:</span>{' '}
-                    {s.name} ({s.approver_type}: {s.approver_value})
+                    {s.stage_name} ({s.approver_type}: {s.approver_value})
                     {s.sla_hours && <span className="text-gray-500"> / {s.sla_hours}h SLA</span>}
                   </div>
                 ))}

@@ -27,12 +27,17 @@ class Department(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     parent_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("departments.id"), nullable=True
     )
+    manager_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", use_alter=True), nullable=True
+    )
 
     parent: Mapped["Department | None"] = relationship(
         "Department", remote_side="Department.id", back_populates="children"
     )
     children: Mapped[list["Department"]] = relationship("Department", back_populates="parent")
-    users: Mapped[list["User"]] = relationship("User", back_populates="department")
+    users: Mapped[list["User"]] = relationship(
+        "User", back_populates="department", foreign_keys="User.department_id"
+    )
 
 
 class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -58,5 +63,7 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     proxy_until: Mapped[str | None] = mapped_column(String(50), nullable=True)
 
     role: Mapped["Role"] = relationship("Role", back_populates="users")
-    department: Mapped["Department | None"] = relationship("Department", back_populates="users")
+    department: Mapped["Department | None"] = relationship(
+        "Department", back_populates="users", foreign_keys=[department_id]
+    )
     proxy_user: Mapped["User | None"] = relationship("User", remote_side="User.id")

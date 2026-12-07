@@ -14,6 +14,8 @@ class ApproverType(str, enum.Enum):
     ROLE = "role"
     USER = "user"
     DEPARTMENT = "department"
+    MANAGER = "manager"  # requester's department manager
+    APP_OWNER = "app_owner"  # owner of the CR's application
 
 
 class StageStatus(str, enum.Enum):
@@ -138,6 +140,12 @@ class ApprovalStage(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         DateTime(timezone=True), nullable=True
     )
     is_parallel: Mapped[bool] = mapped_column(Boolean, default=False)
+    auto_escalate_to: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
+    escalated_to: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
     comments: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     instance: Mapped["ApprovalInstance"] = relationship(

@@ -48,7 +48,7 @@ async def create_template(
         stage = ApprovalTemplateStage(
             template_id=template.id,
             stage_order=idx,
-            name=stage_data.name,
+            stage_name=stage_data.stage_name,
             approver_type=stage_data.approver_type,
             approver_value=stage_data.approver_value,
             is_parallel=stage_data.is_parallel,

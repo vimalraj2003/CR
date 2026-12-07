@@ -54,6 +54,19 @@ async def seed():
         db.add(admin)
         await db.flush()
 
+        # Demo manager so the default template's first stage has an approver
+        db.add(User(
+            email="manager@shrus.in",
+            display_name="Demo Manager",
+            hashed_password=hash_password("manager123"),
+            role_id=manager_role.id,
+            department_id=engineering.id,
+            is_active=True,
+        ))
+
+        # Sample application so CRs can be raised right away
+        db.add(application.Application(name="Core Platform", code="CORE", owner_id=admin.id))
+
         # Default approval template (2-stage: manager then admin)
         template = ApprovalTemplate(
             name="Standard Approval",
@@ -82,7 +95,7 @@ async def seed():
         db.add_all([stage1, stage2])
 
         await db.commit()
-        print("Seed complete: 3 roles, 1 department, 1 admin user (admin@shrus.in / admin123), 1 approval template.")
+        print("Seed complete: 3 roles, 1 department, admin (admin@shrus.in / admin123), manager (manager@shrus.in / manager123), 1 application, 1 approval template.")
 
 
 if __name__ == "__main__":

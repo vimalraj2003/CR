@@ -10,6 +10,7 @@ from app.models.change_request import ChangeRequest, CRStatus, CRHistory, CRTag,
 from app.models.user import User
 from app.schemas.change_request import CRCreate, CRUpdate, CRListParams
 from app.services.audit_service import log_action
+from app.services.workflow_engine import start_approval
 
 
 async def create_cr(
@@ -60,6 +61,8 @@ async def create_cr(
     )
 
     await db.flush()
+    if data.submit:
+        await start_approval(db, cr, requester)
     return cr
 
 
@@ -158,6 +161,7 @@ async def submit_cr(db: AsyncSession, cr: ChangeRequest, user: User) -> ChangeRe
         entity_type="change_request", entity_id=cr.id,
     )
     await db.flush()
+    await start_approval(db, cr, user)
     return cr
 
 
